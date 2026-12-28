@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --medth-navy: #17365d;
+    --medth-blue: #3978b8;
+    --medth-teal: #159c91;
+    --medth-bg: #f7f9fc;
+    --medth-surface: #ffffff;
+  }
+
+  html {
+    font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Bengali', system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--medth-bg);
+  }
+
+  .dark body {
+    background-color: #09111d;
+  }
+}
+
+.hero-headline {
+  font-family: 'Sora', 'Noto Sans Devanagari', 'Noto Sans Bengali', system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 3px;
+  height: 0.92em;
+  background-color: #159c91;
+  margin-left: 4px;
+  vertical-align: -0.08em;
+  border-radius: 2px;
+  animation: medth-blink-cursor 0.85s steps(1) infinite;
+}
+
+@keyframes medth-blink-cursor {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.medth-card {
+  @apply bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm;
+}
+
+.medth-input {
+  @apply w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3978B8] focus:border-transparent;
+}
+
+.medth-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#17365D] hover:bg-[#1f4678] dark:bg-[#3978B8] dark:hover:bg-[#4988c9] text-white font-medium text-sm px-4 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.medth-btn-teal {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#159C91] hover:bg-[#118279] text-white font-medium text-sm px-4 py-2 transition-colors disabled:opacity-50;
+}
+
+.medth-btn-outline {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm px-4 py-2 transition-colors;
+}

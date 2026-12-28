@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDth — Unified, Privacy-First, Multilingual Healthcare Ecosystem</title>
+  <link rel="icon" type="image/jpeg" href="/assets/medth-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: { medth: { navy: '#17365D', blue: '#3978B8', teal: '#159C91', bg: '#F7F9FC' } },
+          fontFamily: { sans: ['Inter', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Bengali', system-ui, sans-serif; }
+    .hero-headline { font-family: 'Sora', 'Noto Sans Devanagari', 'Noto Sans Bengali', system-ui, sans-serif; letter-spacing: -0.025em; }
+    .typing-cursor {
+      display: inline-block;
+      width: 3px;
+      height: 0.92em;
+      background-color: #159C91;
+      margin-left: 4px;
+      vertical-align: -0.08em;
+      border-radius: 2px;
+      animation: blinkCursor 0.85s steps(1) infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+    .card { @apply bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm; }
+    .inp { width: 100%; border-radius: 0.5rem; border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; font-size: 0.875rem; background: #fff; color: #0f172a; }
+    .dark .inp { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 9999px; font-size: 11px; font-weight: 600; border: 1px solid; white-space: nowrap; }
+    .b-green { background:#ecfdf5; color:#047857; border-color:#a7f3d0; }
+    .b-amber { background:#fffbeb; color:#b45309; border-color:#fde68a; }
+    .b-red { background:#fef2f2; color:#b91c1c; border-color:#fecaca; }
+    .b-blue { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
+    .b-slate { background:#f1f5f9; color:#334155; border-color:#cbd5e1; }
+  </style>
+</head>
+<body class="bg-[#F7F9FC] text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Emergency Banner -->
+  <div class="bg-[#17365D] text-blue-100 text-[11px] py-1.5 px-4 text-center">
+    ⚠ <span id="erBanner">Emergency: Call 108 / 112 or visit the nearest Emergency Room immediately.</span>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left">
+        <img src="/assets/medth-logo.jpg" alt="MEDth" class="w-10 h-10 rounded-lg object-contain border border-slate-200 bg-white" />
+        <div>
+          <span class="text-lg font-extrabold text-[#17365D] dark:text-white">MED</span><span class="text-lg font-extrabold text-[#159C91]">th</span>
+          <p class="text-[10px] text-slate-500 -mt-1 hidden sm:block">Privacy-First HealthTech Ecosystem</p>
+        </div>
+      </button>
+      <div class="flex items-center gap-2">
+        <select id="langSel" onchange="setLang(this.value)" class="text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 bg-slate-50 dark:bg-slate-800">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="bn">বাংলা</option>
+        </select>
+        <button onclick="toggleTheme()" class="text-xs border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800" title="Toggle theme">◐</button>
+        <a href="/docs" target="_blank" class="hidden sm:inline-flex text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800">API Docs</a>
+        <button id="logoutBtn" onclick="doLogout()" class="hidden text-xs font-semibold bg-slate-800 text-white rounded-lg px-3 py-1.5">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="flex-1"></main>
+
+  <!-- Toast -->
+  <div id="toasts" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Floating MEDth AI Navigation Widget -->
+  <div class="fixed bottom-5 right-5 z-40">
+    <button id="aiFab" onclick="toggleAI()" class="flex items-center gap-2 rounded-full bg-[#17365D] hover:bg-[#1f477c] text-white px-4 py-3 shadow-xl border border-[#3978B8]/50 text-sm font-semibold">
+      <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span> MEDth AI
+    </button>
+    <div id="aiPanel" class="hidden w-[350px] max-w-[calc(100vw-2rem)] h-[460px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-[#17365D] text-white px-4 py-3 flex justify-between items-center">
+        <div>
+          <p class="text-sm font-bold">MEDth AI Assistant</p>
+          <p class="text-[11px] text-blue-200">EN / HI / BN Navigation (Non-Diagnostic)</p>
+        </div>
+        <button onclick="toggleAI()" class="text-blue-200 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200">
+        Platform navigation only. No diagnosis, prescriptions, or scan interpretation.
+      </div>
+      <div id="aiMsgs" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-slate-50 dark:bg-slate-950/60 text-xs">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2">
+          Ask me: "Where can I find my MRI report?", "How do I revoke consent?", or "How does My Store work?"
+        </div>
+      </div>
+      <form onsubmit="sendAI(event)" class="p-2.5 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+        <input id="aiInp" class="inp text-xs py-1.5" placeholder="Ask MEDth AI..." required />
+        <button class="bg-[#17365D] text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Send</button>
+      </form>
+    </div>
+  </div>
+
+<script>
+const API = '/api/v1';
+let state = {
+  lang: localStorage.getItem('medth_lang') || 'en',
+  user: null,
+  token: localStorage.getItem('medth_access_token') || null,
+  refresh: localStorage.getItem('medth_refresh_token') || null,
+  view: 'landing',
+  loginPortal: 'patient',
+  tab: 'overview',
+};
+
+const I18N = {
+  en: {
+    er: 'Emergency: Call 108 / 112 or visit the nearest Emergency Room immediately.',
+    hero1: 'Healthcare, Connected.',
+    hero2: 'Your Records, Your Control.',
+    sub: 'Experience a more connected healthcare ecosystem where medical information, healthcare providers and patient journeys come together through secure and accessible digital infrastructure.',
+    explore: 'Explore MEDth', access: 'Access Your Portal',
+    p_hosp: 'Hospital Login', p_doc: 'Doctor Login', p_pat: 'Patient Login', p_store: 'My Store',
+  },
+  hi: {
+    er: 'आपातकाल: तुरंत 108 / 112 पर कॉल करें या निकटतम इमरजेंसी रूम जाएं।',
+    hero1: 'स्वास्थ्य सेवा, जुड़ी हुई।',
+    hero2: 'आपके रिकॉर्ड, आपका नियंत्रण।',
+    sub: 'एक ऐसे जुड़े हुए डिजिटल स्वास्थ्य इकोसिस्टम का अनुभव करें जहाँ चिकित्सा जानकारी, प्रदाता और रोगी यात्राएँ सुरक्षित रूप से एक साथ आती हैं।',
+    explore: 'MEDth देखें', access: 'अपना पोर्टल खोलें',
+    p_hosp: 'अस्पताल लॉगिन', p_doc: 'डॉक्टर लॉगिन', p_pat: 'रोगी लॉगिन', p_store: 'माय स्टोर',
+  },
+  bn: {
+    er: 'জরুরি অবস্থা: অবিলম্বে 108 / 112-এ কল করুন অথবা নিকটতম ইমার্জেন্সি রুমে যান।',
+    hero1: 'স্বাস্থ্যসেবা, সংযুক্ত।',
+    hero2: 'আপনার রেকর্ড, আপনার নিয়ন্ত্রণ।',
+    sub: 'একটি সংযুক্ত স্বাস্থ্যসেবা ইকোसिस्टम যেখানে চিকিৎসা তথ্য, চিকিৎসক, হাসপাতাল ও রোগীর যত্ন নিরাপদ ডিজিটাল অবকাঠামোয় একত্রিত হয়।',
+    explore: 'MEDth দেখুন', access: 'আপনার পোর্টাল খুলুন',
+    p_hosp: 'হাসপাতাল লগইন', p_doc: 'ডাক্তার লগইন', p_pat: 'রোগী লগইন', p_store: 'মাই স্টোর',
+  }
+};
+
+function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k; }
+function toast(msg, type='info') {
+  const d = document.createElement('div');
+  const cls = type==='error' ? 'bg-red-600' : type==='success' ? 'bg-emerald-600' : 'bg-[#17365D]';
+  d.className = `${cls} text-white text-xs font-medium px-4 py-3 rounded-lg shadow-lg`;
+  d.textContent = msg;
+  document.getElementById('toasts').appendChild(d);
+  setTimeout(() => d.remove(), 4000);
+}
+function badge(status) {
+  const s = String(status || '').toLowerCase();
+  let c = 'b-slate';
+  if (['paid','on duty','confirmed','completed','completed successfully','verified','active','delivered','taken','received','synced','doctor reviewed','authorized & shared','responded'].includes(s)) c = 'b-green';
+  else if (['pending','scheduled','processing','in surgery','break','pending patient consent','refund initiated','upcoming','dispatched','pending_purchase'].includes(s)) c = 'b-amber';
+  else if (['unpaid','missed','cancelled','revoked','rejected','declined','red_flag','referred_archived'].includes(s)) c = 'b-red';
+  else if (['refunded','off duty','skipped','closed'].includes(s)) c = 'b-blue';
+  return `<span class="badge ${c}">${status}</span>`;
+}
+async function api(path, opts = {}) {
+  const headers = opts.headers || {};
+  if (!(opts.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+  if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+  const res = await fetch(API + path, { ...opts, headers });
+  if (!res.ok) {
+    let detail = `Error ${res.status}`;
+    try { const j = await res.json(); detail = j.detail || detail; } catch {}
+    throw new Error(detail);
+  }
+  return res.json();
+}
+function toggleTheme() { document.documentElement.classList.toggle('dark'); }
+function setLang(l) { state.lang = l; localStorage.setItem('medth_lang', l); document.getElementById('erBanner').textContent = t('er'); render(); }
+function goHome() { state.view = 'landing'; render(); }
+function openAuth(portal) { state.loginPortal = portal; state.view = 'auth'; render(); }
+function openStore() { state.view = 'store'; renderStore(); }
+function doLogout() {
+  state.token = null; state.refresh = null; state.user = null;
+  localStorage.removeItem('medth_access_token'); localStorage.removeItem('medth_refresh_token');
+  document.getElementById('logoutBtn').classList.add('hidden');
+  state.view = 'landing'; toast('Signed out securely.'); render();
+}
+
+function render() {
+  document.getElementById('langSel').value = state.lang;
+  document.getElementById('erBanner').textContent = t('er');
+  document.getElementById('logoutBtn').classList.toggle('hidden', !state.user);
+  if (state.view === 'landing') return renderLanding();
+  if (state.view === 'auth') return renderAuth();
+  if (state.view === 'store') return renderStore();
+  if (state.view === 'hospital') return renderHospital();
+  if (state.view === 'doctor') return renderDoctor();
+  if (state.view === 'patient') return renderPatient();
+  if (state.view === 'admin') return renderAdmin();
+}
+
+function renderLanding() {
+  document.getElementById('app').innerHTML = `
+  <section class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-14 grid lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 text-[#159C91] text-xs font-semibold">
+          Unified Product Blueprint v2.2 · Live FastAPI Backend Connected
+        </span>
+        <h1 class="hero-headline text-3xl sm:text-5xl font-bold text-[#17365D] dark:text-white leading-[1.18]">
+          <span class="block">${t('hero1')}</span>
+          <span class="block mt-1.5 text-[#159C91] min-h-[1.2em]"><span id="heroTyped"></span><span class="typing-cursor" aria-hidden="true"></span></span>
+        </h1>
+        <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl">${t('sub')}</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-[#159C91]">"One Connected Healthcare Ecosystem. Complete Control Over Your Health Data."</p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="#portals" class="bg-[#17365D] hover:bg-[#1e467a] text-white text-sm font-semibold px-5 py-2.5 rounded-lg">${t('access')} →</a>
+          <a href="/docs" target="_blank" class="border border-slate-300 dark:border-slate-700 text-sm font-medium px-5 py-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">Swagger API (92 Routes)</a>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 shadow-sm">
+          <img src="/assets/medth-architecture.png" alt="MEDth Architecture" class="w-full rounded-lg border border-slate-200 dark:border-slate-800" />
+          <p class="text-[11px] text-slate-500 text-center mt-2">Tenant Isolation · Patient Health Vault · Immutable Diagnostics · Consented Pharmacy</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="portals" class="max-w-7xl mx-auto px-4 py-14">
+    <p class="text-xs font-semibold uppercase tracking-wider text-[#159C91]">Four Primary Entry Portals</p>
+    <h2 class="text-2xl font-bold text-[#17365D] dark:text-white mt-1 mb-8">Launch Any Live Role-Specific Workspace</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      ${[
+        ['hospital', t('p_hosp'), 'Strict tenant-isolated departments, doctors, billing escrow, patient archives & Hospital A→B referrals.', 'bg-[#17365D]', 'hospital.a'],
+        ['doctor', t('p_doc'), 'Alias ID / QR check-in, appointments, checkups, versioned Rx & Vitals/Lab Viewer with MRI preview.', 'bg-[#159C91]', 'dr.arjun'],
+        ['patient', t('p_pat'), 'Central Health Vault, granular consent ledger, referral approvals, timeline & 24h med alerts.', 'bg-[#3978B8]', 'patient.demo'],
+        ['store', t('p_store'), 'Medicine catalogue, privacy-safe stock enquiries (no medical history shared) & Rx verification.', 'bg-emerald-700', 'pharmacy.demo'],
+      ].map(([id, title, desc, color, demo]) => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-lg ${color} text-white flex items-center justify-center font-bold text-sm mb-3">${title[0]}</div>
+            <h3 class="text-base font-bold text-[#17365D] dark:text-white">${title}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">${desc}</p>
+            <p class="text-[11px] text-slate-400 font-mono mt-3">Demo: ${demo} / Medth@123</p>
+          </div>
+          <button onclick="${id==='store' ? 'openStore()' : `openAuth('${id}')`}" class="mt-4 w-full ${color} hover:opacity-90 text-white text-xs font-semibold py-2.5 rounded-lg">Open ${title} →</button>
+        </div>
+      `).join('')}
+    </div>
+  </section>
+
+  <section class="bg-[#17365D] text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 grid sm:grid-cols-4 gap-4 text-xs">
+      <div class="bg-white/10 rounded-xl p-4"><strong>Zero Cross-Leak Isolation</strong><p class="text-blue-100 mt-1">API RBAC + hospital_id scoping + PostgreSQL RLS policy matrix.</p></div>
+      <div class="bg-white/10 rounded-xl p-4"><strong>Immutable Vault & Signed URLs</strong><p class="text-blue-100 mt-1">Encrypted local/S3 storage with SHA-256 & short-lived HMAC URLs.</p></div>
+      <div class="bg-white/10 rounded-xl p-4"><strong>Non-Diagnostic MEDth AI</strong><p class="text-blue-100 mt-1">EN/HI/BN navigation with clinical refusal & ER triage banner.</p></div>
+      <div class="bg-white/10 rounded-xl p-4"><strong>ABDM Roadmap Ready</strong><p class="text-blue-100 mt-1">ABHA/HPR/HFR/HIE-CM v3 adapter stub; Vault remains independent.</p></div>
+    </div>
+  </section>
+
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500">
+    MEDth Healthcare Ecosystem · Local Live Preview (FastAPI + SQLite Dev Mode) · Full React/TS/Vite source in <code>/frontend</code>
+  </footer>`;
+  startHeroTyping(t('hero2'));
+}
+
+let heroTypingTimer = null;
+function startHeroTyping(fullText) {
+  if (heroTypingTimer) {
+    clearTimeout(heroTypingTimer);
+    heroTypingTimer = null;
+  }
+  const el = document.getElementById('heroTyped');
+  if (!el) return;
+  el.textContent = '';
+  const chars = Array.from(fullText); // Unicode-safe for Hindi & Bengali
+  let idx = 0;
+  function step() {
+    const target = document.getElementById('heroTyped');
+    if (!target) return;
+    if (idx < chars.length) {
+      target.textContent += chars[idx];
+      idx += 1;
+      heroTypingTimer = setTimeout(step, 65);
+    }
+  }
+  heroTypingTimer = setTimeout(step, 260);
+}
+
+function renderAuth() {
+  const demos = {
+    hospital: ['hospital.a', 'Medth@123', 'Hospital A Admin (Apollo East)'],
+    doctor: ['dr.arjun', 'Medth@123', 'Dr. Arjun Mukherjee (Cardiology)'],
+    patient: ['patient.demo', 'Medth@123', 'Riya Dasgupta (Health Vault)'],
+    pharmacy: ['pharmacy.demo', 'Medth@123', 'MEDth Care Pharmacy'],
+    admin: ['platform.admin', 'Admin@Medth2026', 'Platform Admin (Private Ops)'],
+  };
+  const d = demos[state.loginPortal] || demos.patient;
+  document.getElementById('app').innerHTML = `
+  <div class="max-w-md mx-auto px-4 py-14">
+    <button onclick="goHome()" class="text-xs text-slate-500 hover:text-[#17365D] mb-4 inline-block">← Back to MEDth Home</button>
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm space-y-5">
+      <div class="flex items-center gap-3">
+        <img src="/assets/medth-logo.jpg" class="w-11 h-11 rounded-lg border border-slate-200 bg-white" />
+        <div>
+          <h1 class="text-lg font-bold text-[#17365D] dark:text-white capitalize">${state.loginPortal} Portal Login</h1>
+          <p class="text-xs text-slate-500">${d[2]}</p>
+        </div>
+      </div>
+      <div id="authErr" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"></div>
+      <form onsubmit="submitLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium mb-1">Username / Phone / Email</label>
+          <input id="loginUser" class="inp" value="${d[0]}" required />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Password</label>
+          <input id="loginPass" type="password" class="inp" value="${d[1]}" required />
+        </div>
+        <button class="w-full bg-[#17365D] hover:bg-[#1e467a] text-white text-sm font-semibold py-2.5 rounded-lg">Sign In Securely</button>
+      </form>
+      <p class="text-[11px] text-slate-500">Demo prefilled · Passkey/WebAuthn-ready · Zero facial biometrics stored.</p>
+    </div>
+  </div>`;
+}
+
+async function submitLogin(e) {
+  e.preventDefault();
+  const errEl = document.getElementById('authErr');
+  errEl.classList.add('hidden');
+  try {
+    const res = await api('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        identifier: document.getElementById('loginUser').value,
+        password: document.getElementById('loginPass').value,
+        portal_type: state.loginPortal,
+      })
+    });
+    state.token = res.access_token; state.refresh = res.refresh_token; state.user = res.user;
+    localStorage.setItem('medth_access_token', state.token);
+    localStorage.setItem('medth_refresh_token', state.refresh);
+    toast(`Signed in as ${res.user.full_name}`, 'success');
+    if (res.user.role === 'hospital_admin' || res.user.role === 'hospital_staff') state.view = 'hospital';
+    else if (res.user.role === 'doctor') state.view = 'doctor';
+    else if (res.user.role === 'patient') state.view = 'patient';
+    else if (res.user.role === 'pharmacist') state.view = 'store';
+    else state.view = 'admin';
+    render();
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.classList.remove('hidden');
+  }
+}
+
+async function renderHospital() {
+  const hid = state.user.hospital_id;
+  const app = document.getElementById('app');
+  app.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-8 text-sm text-slate-500">Loading Hospital Portal...</div>`;
+  try {
+    const [ov, docs, billing, pats, refs] = await Promise.all([
+      api(`/hospitals/${hid}/overview`),
+      api(`/hospitals/${hid}/doctors`),
+      api(`/hospitals/${hid}/billing`),
+      api(`/hospitals/${hid}/patients?include_archived=true`),
+      api(`/referrals`),
+    ]);
+    const h = ov.hospital, m = ov.metrics;
+    app.innerHTML = `
+    <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+      <div class="bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 rounded-lg px-4 py-2.5 text-xs text-teal-900 dark:text-teal-200">
+        🛡 <strong>Zero Cross-Leak Tenant Isolation Active:</strong> Scoped strictly to <code>${h.code}</code> (${h.name}). Cross-hospital reads return 403.
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-wrap justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-mono text-[#159C91]">${h.code}</span>
+          <h1 class="text-xl font-bold text-[#17365D] dark:text-white">${h.name}</h1>
+          <p class="text-sm text-slate-500">${h.address}, ${h.city} · ${h.contact_number}</p>
+        </div>
+        <a href="${h.google_maps_url}" target="_blank" class="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-medium h-fit">📍 Open Google Maps</a>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        ${[['Departments', m.department_count], ['Doctors', m.doctor_count], ['Appointments', m.total_appointments], ['Active Ops', m.active_operations], ['Completed Ops', m.completed_operations]].map(([k,v]) => `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4"><p class="text-xs text-slate-500">${k}</p><p class="text-2xl font-extrabold text-[#17365D] dark:text-blue-300 mt-1">${v}</p></div>
+        `).join('')}
+      </div>
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <h2 class="text-sm font-bold mb-3">Doctor Directory</h2>
+          <div class="space-y-2 text-xs">
+            ${docs.map(d => `<div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 flex justify-between items-center"><div><p class="font-bold">${d.full_name}</p><p class="text-slate-500">${d.department_name} · ${d.alias_id} · ${d.chamber_timings}</p></div>${badge(d.presence_status)}</div>`).join('')}
+          </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+          <h2 class="text-sm font-bold mb-3">Billing & Escrow Ledger (Simulated)</h2>
+          <div class="space-y-2 text-xs">
+            ${billing.payments.map(p => `<div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 flex justify-between items-center"><div><p class="font-mono font-bold">${p.receipt_number} — ₹${p.amount}</p><p class="text-slate-500">${p.description}</p></div>${badge(p.status)}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+        <h2 class="text-sm font-bold mb-3">Patient Directory & Restricted Archive</h2>
+        <div class="space-y-2 text-xs">
+          ${pats.map(p => `<div class="p-3 rounded-lg border border-slate-200 dark:border-slate-700 flex justify-between items-center"><div><strong>${p.full_name}</strong> (${p.medth_uid}) <span class="text-slate-500">${p.archival_reason || ''}</span></div>${badge(p.directory_status)}</div>`).join('')}
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+        <h2 class="text-sm font-bold mb-3">Hospital Referrals (${refs.length})</h2>
+        <div class="space-y-2 text-xs">
+          ${refs.map(r => `<div class="p-3 rounded-lg border border-slate-200 dark:border-slate-700 flex justify-between"><div><strong>${r.referring_hospital_name} → ${r.receiving_hospital_name}</strong><p class="text-slate-500">${r.patient_name} · ${r.reason}</p></div>${badge(r.status)}</div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function renderDoctor() {
+  const app = document.getElementById('app');
+  app.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-8 text-sm text-slate-500">Loading Doctor Workspace...</div>`;
+  try {
+    const [prof, appts, reps, orders, rxs] = await Promise.all([
+      api('/doctors/me/profile'),
+      api('/doctors/me/appointments'),
+      api('/diagnostics/reports'),
+      api('/diagnostics/orders'),
+      api('/doctors/me/prescriptions'),
+    ]);
+    const patId = appts[0]?.patient_id;
+    const ctx = patId ? await api(`/diagnostics/patients/${patId}/context`) : null;
+    app.innerHTML = `
+    <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <div class="flex items-center gap-2"><h1 class="text-lg font-bold text-[#17365D] dark:text-white">${prof.full_name}</h1>${badge(prof.presence_status)}${badge(prof.verification_status)}</div>
+          <p class="text-xs text-slate-500">Alias ID: <strong class="font-mono text-[#159C91]">${prof.alias_id}</strong> · ${prof.qualifications} · Reg: ${prof.medical_registration_id}</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${['On Duty','In Surgery','Break','Off Duty'].map(s => `<button onclick="setDocPresence('${s}')" class="text-xs px-3 py-1.5 rounded-lg border ${prof.presence_status===s ? 'bg-[#159C91] text-white border-[#159C91]' : 'border-slate-300 dark:border-slate-700'}">${s}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+          <h2 class="text-sm font-bold text-[#17365D] dark:text-white">Immutable Diagnostic Viewer (Consented MRI / Blood Reports)</h2>
+          ${reps.length ? reps.map(r => `
+            <div class="border border-slate-200 dark:border-slate-700 rounded-lg p-3 space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <strong>${r.title} (${r.modality})</strong>
+                ${badge(r.is_red_flagged ? 'red_flag' : r.status)}
+              </div>
+              <img src="${r.signed_preview_url}" alt="${r.title}" class="w-full max-h-64 object-contain rounded bg-slate-950" />
+              <p class="text-[10px] font-mono text-slate-400">SHA-256: ${r.checksum_sha256.slice(0,24)}... · Immutable Original · OHIF/DICOM Ready</p>
+              ${r.annotations.map(a => `<div class="p-2 rounded text-xs ${a.red_flag ? 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border border-red-200' : 'bg-slate-50 dark:bg-slate-800'}"><strong>${a.doctor_name} (v${a.version_number}):</strong> ${a.observation}</div>`).join('')}
+            </div>
+          `).join('') : '<p class="text-xs text-slate-500">No consented diagnostic reports available.</p>'}
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900 rounded-xl p-5 space-y-2">
+            <h3 class="text-sm font-bold text-red-600">⚠ Missed-Dose Adherence Overlay</h3>
+            ${(ctx?.missed_dose_alerts || []).map(m => `<div class="p-2.5 rounded-lg bg-red-50 dark:bg-red-950/50 text-xs text-red-700 dark:text-red-300"><strong>${m.medicine_name}</strong> · ${m.scheduled_for.slice(0,10)} — ${m.note || 'Missed'}</div>`).join('') || '<p class="text-xs text-emerald-600">No missed doses.</p>'}
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2">
+            <h3 class="text-sm font-bold">Diagnostic Order Pipeline (7 Stages)</h3>
+            ${orders.map(o => `<div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 flex justify-between text-xs"><span><strong>${o.test_title}</strong> (${o.modality})</span>${badge(o.status)}</div>`).join('')}
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2">
+            <h3 class="text-sm font-bold">Appointments & Versioned Rx</h3>
+            ${appts.map(a => `<div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 flex justify-between text-xs"><span><strong>${a.patient_name}</strong> · ${a.appointment_date} ${a.slot_time}</span>${badge(a.status)}</div>`).join('')}
+            ${rxs.map(rx => `<div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs"><strong>${rx.rx_reference} (v${rx.current_version})</strong> — ${rx.diagnosis_summary}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function setDocPresence(st) {
+  await api('/doctors/me/presence', { method: 'POST', body: JSON.stringify({ status: st, method: 'qr_scan' }) });
+  toast(`Presence updated to ${st}`, 'success'); renderDoctor();
+}
+
+async function renderPatient() {
+  const app = document.getElementById('app');
+  app.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-8 text-sm text-slate-500">Loading Patient Health Vault...</div>`;
+  try {
+    const [docs, consents, refs, meds, alerts, timeline] = await Promise.all([
+      api('/vault/documents'),
+      api('/consent/my-consents'),
+      api('/referrals'),
+      api('/medications/my'),
+      api('/medications/alerts/24h'),
+      api('/patients/me/timeline'),
+    ]);
+    app.innerHTML = `
+    <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+      ${alerts.length ? `
+        <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 flex flex-wrap justify-between items-center gap-3 text-xs">
+          <span>⚠ <strong>24h Unreceived Medicine Reminder:</strong> ${alerts[0].message}</span>
+          <button onclick="openStore()" class="bg-[#159C91] text-white px-3 py-1.5 rounded-lg font-semibold">Open My Store →</button>
+        </div>` : ''}
+
+      <div>
+        <h1 class="text-xl font-bold text-[#17365D] dark:text-white">Central Patient Health Vault</h1>
+        <p class="text-xs text-slate-500">Custodian ID: <strong class="font-mono text-[#159C91]">${state.user.medth_uid || ''}</strong> · All originals immutable & encrypted with short-lived signed URLs.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4">
+        ${docs.map(d => `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex justify-between text-xs"><span class="font-mono font-bold text-[#159C91]">${d.modality}</span>${badge(d.document_status)}</div>
+            <h3 class="text-sm font-bold">${d.title}</h3>
+            <img src="${d.signed_preview_url}" alt="${d.title}" class="w-full h-36 object-contain rounded bg-slate-950" />
+            <p class="text-[11px] text-slate-500">${d.facility_name} · ${d.document_date}</p>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+          <h2 class="text-sm font-bold">Hospital A → B Referrals & Consent Ledger</h2>
+          ${refs.map(r => `
+            <div class="p-3 rounded-lg border border-slate-200 dark:border-slate-700 text-xs flex justify-between items-center gap-2">
+              <div><strong>${r.referring_hospital_name} → ${r.receiving_hospital_name}</strong><p class="text-slate-500">${r.reason}</p></div>
+              <div class="flex items-center gap-2">
+                ${badge(r.status)}
+                ${r.status === 'Pending Patient Consent' ? `<button onclick="approveRef('${r.id}', '${encodeURIComponent(JSON.stringify(r.selected_document_ids))}')" class="bg-[#159C91] text-white px-2.5 py-1 rounded text-[11px] font-semibold">Authorize</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+          ${consents.map(c => `
+            <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 text-xs flex justify-between items-center">
+              <div><strong>${c.grantee_hospital_name || c.grantee_doctor_name || 'Provider'}</strong><p class="text-slate-500">${c.purpose}</p></div>
+              <div class="flex items-center gap-2">${badge(c.status)}${c.status==='active' ? `<button onclick="revokeC('${c.id}')" class="text-red-600 font-semibold hover:underline">Revoke</button>` : ''}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
+          <h2 class="text-sm font-bold">Medication Adherence Tracker</h2>
+          ${meds.map(m => `
+            <div class="p-3 rounded-lg border ${m.missed_count ? 'border-red-300 dark:border-red-800' : 'border-slate-200 dark:border-slate-700'} text-xs space-y-2">
+              <div class="flex justify-between"><strong>${m.medicine_name} (${m.dosage})</strong>${badge(m.received_status)}</div>
+              <p class="text-slate-500">${m.frequency} · Adherence: <strong>${m.adherence_rate}%</strong> ${m.missed_count ? `<span class="text-red-600 font-bold">· ${m.missed_count} Missed</span>` : ''}</p>
+              <div class="flex gap-2">
+                <button onclick="logDose('${m.id}','Taken')" class="bg-[#159C91] text-white px-2.5 py-1 rounded font-semibold">Dose Taken</button>
+                <button onclick="logDose('${m.id}','Missed')" class="bg-red-600 text-white px-2.5 py-1 rounded font-semibold">Missed</button>
+                <button onclick="logDose('${m.id}','Skipped')" class="border border-slate-300 px-2.5 py-1 rounded">Skip</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+        <h2 class="text-sm font-bold mb-3">Unified Health Timeline (${timeline.length} Events)</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+          ${timeline.slice(0, 9).map(ev => `<div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 flex justify-between gap-2"><div><span class="font-mono text-[10px] text-[#159C91] uppercase font-bold">${ev.category} · ${ev.date}</span><p class="font-semibold">${ev.title}</p></div>${badge(ev.status)}</div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function revokeC(id) { await api(`/consent/${id}/revoke`, { method: 'POST', body: JSON.stringify({ reason: 'Revoked from Patient Vault' }) }); toast('Consent revoked.'); renderPatient(); }
+async function approveRef(id, docsEnc) { const docIds = JSON.parse(decodeURIComponent(docsEnc)); const r = await api(`/referrals/${id}/patient-consent`, { method: 'POST', body: JSON.stringify({ approve: true, selected_document_ids: docIds, duration_days: 30 }) }); toast(r.retention_notice, 'success'); renderPatient(); }
+async function logDose(id, st) { await api(`/medications/${id}/log-dose`, { method: 'POST', body: JSON.stringify({ status: st }) }); toast(`Logged dose as ${st}`, st==='Missed'?'error':'success'); renderPatient(); }
+
+async function renderStore() {
+  const app = document.getElementById('app');
+  const catalog = await api('/pharmacy/catalog');
+  app.innerHTML = `
+  <div class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+    <div class="flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <h1 class="text-xl font-bold text-[#17365D] dark:text-white">My Store — Verified Pharmacy Portal</h1>
+        <p class="text-xs text-slate-500">Privacy-preserving routing · Rx-restricted medicines enforced server-side · Demo inventory</p>
+      </div>
+      ${!state.user ? `<button onclick="openAuth('patient')" class="bg-[#17365D] text-white text-xs font-semibold px-3 py-2 rounded-lg">Sign in as Patient to Order</button>` : ''}
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      ${catalog.map(i => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2">
+          <div class="flex justify-between text-[11px]"><span class="text-[#159C91] font-semibold">${i.pharmacy_name}</span>${i.requires_prescription ? badge('Rx Required') : badge('OTC')}</div>
+          <h3 class="text-sm font-bold">${i.medicine_name}</h3>
+          <p class="text-xs text-slate-500">${i.brand_name} · Generic: ${i.generic_name} · ${i.strength}</p>
+          <div class="flex justify-between items-center pt-2">
+            <span class="text-base font-extrabold text-[#17365D] dark:text-white">₹${i.unit_price}</span>
+            <span class="text-[11px] text-slate-400">${i.stock_quantity} in stock</span>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+async function renderAdmin() {
+  const [ov, audits, abdm] = await Promise.all([
+    api('/ops/admin/overview'), api('/ops/admin/audit-logs'), api('/abdm/status'),
+  ]);
+  document.getElementById('app').innerHTML = `
+  <div class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+    <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900">⚠ ${ov.surface_warning}</div>
+    <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">${Object.entries(ov.counts).map(([k,v]) => `<div class="bg-white dark:bg-slate-900 border rounded-xl p-4"><p class="text-[11px] text-slate-500 uppercase">${k}</p><p class="text-xl font-bold">${v}</p></div>`).join('')}</div>
+    <div class="bg-white dark:bg-slate-900 border rounded-xl p-5 text-xs"><h3 class="font-bold text-sm mb-2">ABDM Roadmap</h3><p class="text-amber-600 font-semibold">${abdm.certification_status}</p></div>
+    <div class="bg-white dark:bg-slate-900 border rounded-xl p-5 text-xs space-y-1.5"><h3 class="font-bold text-sm mb-2">Append-Only Audit Logs</h3>${audits.slice(0,15).map(a => `<div class="py-1 border-b border-slate-100 dark:border-slate-800 flex justify-between"><span class="font-mono font-bold">${a.action}</span><span class="text-slate-400">${a.created_at.slice(0,19)}</span></div>`).join('')}</div>
+  </div>`;
+}
+
+function toggleAI() { document.getElementById('aiPanel').classList.toggle('hidden'); }
+async function sendAI(e) {
+  e.preventDefault();
+  const inp = document.getElementById('aiInp');
+  const msg = inp.value.trim(); if (!msg) return;
+  inp.value = '';
+  const box = document.getElementById('aiMsgs');
+  box.innerHTML += `<div class="flex justify-end"><div class="bg-[#3978B8] text-white rounded-xl px-3 py-2 max-w-[85%]">${msg}</div></div>`;
+  const res = await api('/ai/navigate', { method: 'POST', body: JSON.stringify({ message: msg, language: state.lang }) });
+  if (res.er_banner) box.innerHTML += `<div class="bg-red-600 text-white rounded-lg p-2 text-[11px] font-semibold">⚠ ${res.er_banner}</div>`;
+  box.innerHTML += `<div class="${res.refused_clinical_query ? 'bg-red-50 border-red-200 text-red-900' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'} border rounded-xl px-3 py-2">${res.reply.replace(/\*\*/g,'')}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+render();
+</script>
+</body>
+</html>
